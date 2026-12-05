@@ -22,6 +22,9 @@ interface Meta {
     contexts: {
         // ...
     }
+    slots: {
+        // ...
+    }
 }
 ```
 
@@ -36,7 +39,7 @@ type Meta = {
 ```
 
 > [!TIP]
-> 三个成员都是可选的，未声明的成员会被视为空对象类型。例如，只声明 `props` 成员时，`refs` 与 `contexts` 内建标识符的类型就是空对象类型。
+> 所有成员都是可选的，未声明的成员会被视为空对象类型。例如只声明 `props` 成员时，`refs` 与 `contexts` 内建标识符的类型就是空对象类型。
 
 在语言服务层面，`props` 与 `contexts` 成员会被添加一层 `Readonly` 包装，因为组件属性与上下文不支持在组件内部直接修改，而 `refs` 成员保持可写：
 
@@ -52,6 +55,20 @@ interface Meta {
 props.name = "..."
 ```
 
+`slots` 成员用于声明组件对外提供的插槽及其上下文类型，键是插槽名，值是接收上下文对象的函数：
+
+```ts
+interface Meta {
+    slots: {
+        main: (context: { title: string }) => void
+        footer?: (context: { year: number }) => void
+    }
+}
+```
+
+> [!TIP]
+> 逐个手写完整的插槽函数签名比较繁琐，可以改用[工具类型](#工具类型)中的 [DeclareSlot](#declareslot) / [DeclareSlots](#declareslots) 简化声明。
+
 如果你的嵌入脚本语言为 JavaScript，可以通过 [JSDoc](https://jsdoc.app) 声明组件契约类型：
 
 ```js
@@ -62,6 +79,9 @@ props.name = "..."
  *
  * @property {Object} refs
  * @property {boolean} refs.checked
+ *
+ * @property {Object} slots
+ * @property {(context: { title: string }) => void} slots.main
  */
 ```
 
@@ -72,6 +92,7 @@ props.name = "..."
  * @typedef {Object} Meta
  * @property {{ name: string }} props
  * @property {{ checked: boolean }} refs
+ * @property {{ main: (context: { title: string }) => void }} slots
  */
 ```
 
@@ -229,6 +250,9 @@ interface Meta {
 导入上面的组件使用时，`row` 的类型会被自动推导：
 <img src="/static/medias/inferred-slot-context.png" alt="inferred-slot-context.png" style="width: 80%; margin-left: 10%;" />
 
+> [!WARNING]
+> 如果手动声明了 `slots` 契约，语言服务不再根据 `slot` 标签推导上下文类型，组件的对外契约直接以声明为准；同时会检查组件中的插槽出口是否满足契约约束：出口名称必须已在契约中声明、出口提供的上下文必须可赋值给声明的类型，必填插槽还必须有对应的出口，不满足时会报类型错误。
+
 ---
 
 ## 事件类型推断机制
@@ -335,6 +359,48 @@ type Dialog = DeclareComponent<{
     props: { title: string }
     exports: { open: () => void }
 }>
+```
+
+### DeclareSlot
+
+声明单个插槽的上下文类型，避免重复书写接收上下文对象的函数签名：
+
+```ts
+import type { DeclareSlot } from "qingkuai"
+
+interface Meta {
+    slots: {
+        main: DeclareSlot<{ title: string }>
+    }
+}
+```
+
+### DeclareSlots
+
+声明整份插槽契约：
+
+```ts
+import type { DeclareSlots } from "qingkuai"
+
+interface Meta {
+    slots: DeclareSlots<{
+        main: {
+            title: string
+        }
+        footer?: {
+            year: number
+        }
+    }>
+}
+```
+
+JavaScript 中同样可以引用这两个工具类型：
+
+```js
+/**
+ * @typedef {Object} Meta
+ * @property {import("qingkuai").DeclareSlots<{ main: { title: string } }>} slots
+ */
 ```
 
 ### BoundLifecycleFunc

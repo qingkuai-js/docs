@@ -22,6 +22,9 @@ interface Meta {
     contexts: {
         // ...
     }
+    slots: {
+        // ...
+    }
 }
 ```
 
@@ -36,7 +39,7 @@ type Meta = {
 ```
 
 > [!TIP]
-> All three members are optional; any member that is not declared is treated as an empty object type. For example, when only the `props` member is declared, the `refs` and `contexts` built-in identifiers are typed as empty object types.
+> All members are optional; any member that is not declared is treated as an empty object type. For example, when only the `props` member is declared, the `refs` and `contexts` built-in identifiers are typed as empty object types.
 
 At the language-service level, the `props` and `contexts` members are wrapped in `Readonly`, because component attributes and contexts cannot be modified directly inside the component, while the `refs` member remains writable:
 
@@ -52,6 +55,20 @@ interface Meta {
 props.name = "..."
 ```
 
+The `slots` member declares the slots the component exposes along with their context types: each key is a slot name and each value is a function that receives the context object:
+
+```ts
+interface Meta {
+    slots: {
+        main: (context: { title: string }) => void
+        footer?: (context: { year: number }) => void
+    }
+}
+```
+
+> [!TIP]
+> Hand-writing the complete slot function signature for every slot is tedious; use [DeclareSlot](#declareslot) / [DeclareSlots](#declareslots) from [utility types](#utility-types) to simplify the declaration.
+
 If your embedded script language is JavaScript, you can declare the component contract type through [JSDoc](https://jsdoc.app):
 
 ```js
@@ -62,6 +79,9 @@ If your embedded script language is JavaScript, you can declare the component co
  *
  * @property {Object} refs
  * @property {boolean} refs.checked
+ *
+ * @property {Object} slots
+ * @property {(context: { title: string }) => void} slots.main
  */
 ```
 
@@ -72,6 +92,7 @@ Or:
  * @typedef {Object} Meta
  * @property {{ name: string }} props
  * @property {{ checked: boolean }} refs
+ * @property {{ main: (context: { title: string }) => void }} slots
  */
 ```
 
@@ -229,6 +250,9 @@ In component files, you do not need to care about slot type declarations. The Qi
 When importing and using the component above, the type of `row` is automatically inferred:
 <img src="/static/medias/inferred-slot-context.png" alt="inferred-slot-context.png" style="width: 80%; margin-left: 10%;" />
 
+> [!WARNING]
+> When a `slots` contract is declared manually, the language service no longer infers context types from `slot` tags; the public contract follows the declaration. It also checks that slot outlets in the component satisfy the contract: outlet names must be declared, the provided context must be assignable to the declared type, and required slots must have a matching outlet; violations are reported as type errors.
+
 ---
 
 ## Event Type Inference Mechanism
@@ -335,6 +359,48 @@ type Dialog = DeclareComponent<{
     props: { title: string }
     exports: { open: () => void }
 }>
+```
+
+### DeclareSlot
+
+Declares the context type of a single slot, avoiding the repeated signature of a function that receives a context object:
+
+```ts
+import type { DeclareSlot } from "qingkuai"
+
+interface Meta {
+    slots: {
+        main: DeclareSlot<{ title: string }>
+    }
+}
+```
+
+### DeclareSlots
+
+Declares a whole slots contract:
+
+```ts
+import type { DeclareSlots } from "qingkuai"
+
+interface Meta {
+    slots: DeclareSlots<{
+        main: {
+            title: string
+        }
+        footer?: {
+            year: number
+        }
+    }>
+}
+```
+
+These two utility types can also be referenced from JavaScript:
+
+```js
+/**
+ * @typedef {Object} Meta
+ * @property {import("qingkuai").DeclareSlots<{ main: { title: string } }>} slots
+ */
 ```
 
 ### BoundLifecycleFunc
