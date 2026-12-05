@@ -91,6 +91,11 @@ Looking up messages by code can improve debugging efficiency and help you unders
 | 1072 | `raw` can only be passed one argument when used as a non-reactive read                                                                                |
 | 1073 | `raw` must be used as a function call when used as a non-reactive read                                                                                |
 | 1074 | Top-level variable declarations must be explicitly marked with a reactivity built-in method when the `requireReactivityMark` compile option is `true` |
+| 1075 | Chain directive shadowed by a higher-priority directive on the same tag (e.g. `#elif` is shadowed by `#await`)                                        |
+| 1076 | Assignment to a context identifier (context identifiers declared by directives are read-only bindings)                                                |
+| 1077 | The same context identifier is declared more than once in one directive pattern                                                                       |
+| 1078 | Top-level `return` statements are not supported                                                                                                       |
+| 1079 | The embedded language tag does not support this static attribute (script tags allow only `reactive`/`shallow`, style tags allow only `global`/`src`)  |
 
 ---
 
@@ -139,24 +144,32 @@ Looking up messages by code can improve debugging efficiency and help you unders
 | 8002 | An assignment was performed on a read-only or invalid target, and the assignment will be ignored                                                                                                                                                    |
 | 8003 | Attempted to create content after the owning component was destroyed, commonly when an async callback runs after the component is removed and tries to create child components or register watchers or side effects; the creation has been ignored  |
 | 8004 | A lifecycle hook was registered after its corresponding phase had already passed (e.g. registering `onAfterMount` in an async callback after the component has mounted), so the callback will never be triggered; the registration has been ignored |
+| 8005 | The `#target` directive moved nodes into an element of a different namespace (e.g. between SVG and HTML); moving does not convert nodes, so the content may not render                                                                              |
+| 8006 | A cleanup callback threw while destroying a component or element (the remaining cleanup still ran)                                                                                                                                                  |
 
 ---
 
 ## Language Service Errors
 
-| Code | Description                                                                                                           |
-| ---- | --------------------------------------------------------------------------------------------------------------------- |
-| 3001 | The component contract type `Meta` declares an unknown member (only `props`, `refs`, and `contexts` are allowed)      |
-| 3002 | (TypeScript) The `Meta` type or one of its members is not an object type, such as a primitive or union type           |
-| 3003 | The dependency "qingkuai" cannot be found. Please make sure it is installed and can be resolved                       |
-| 3004 | The externally imported type contains generic parameters and cannot be used directly as the component contract `Meta` |
-| 3005 | Types cannot be exported from a component. Move the type to an external `.ts` file and import it                      |
+| Code | Description                                                                                                              |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ |
+| 3001 | The component contract `Meta` declares an unknown member (only `props`, `refs`, `contexts`, and `slots` are allowed)     |
+| 3002 | (TypeScript) The `Meta` type or one of its members is not an object type, such as a primitive or union type              |
+| 3003 | The dependency "qingkuai" cannot be found. Please make sure it is installed and can be resolved                          |
+| 3004 | The externally imported type contains generic parameters and cannot be used directly as the component contract `Meta`    |
+| 3005 | Types cannot be exported from a component. Move the type to an external `.ts` file and import it                         |
+| 3006 | A slot declared in the component contract `Meta` must be a function type that takes a single parameter of an object type |
+| 3007 | A `<slot>` outlet name is not declared in the component contract `Meta.slots`                                            |
+| 3008 | A required slot is declared in `Meta.slots` but no matching `<slot>` outlet exists                                       |
+| 3009 | The slot context declared in the `Meta.slots` contract cannot contain the reserved `name` property                       |
 
 ---
 
 ## Language Service Warnings
 
-| Code | Description                                                                                                                                 |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 7001 | (JavaScript) The `Meta` type or one of its members declared via `JSDoc` is not an object type, such as a primitive or union type            |
-| 7002 | The `@keyframes` rule is not scoped. It is recommended to define it in an external stylesheet and import it from the application entry file |
+| Code | Description                                                                                                                                           |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7001 | (JavaScript) The `Meta` type or one of its members declared via `JSDoc` is not an object type, such as a primitive or union type                      |
+| 7002 | The `@keyframes` rule is not scoped. It is recommended to define it in an external stylesheet and import it from the application entry file           |
+| 7003 | The component name conflicts with an identifier in the file (the component name is renamed to avoid the conflict)                                     |
+| 7004 | The component name cannot be derived from the file name, so the component uses a fallback name in generated types; rename the file or import manually |
