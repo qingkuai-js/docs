@@ -137,6 +137,9 @@ If you have used [Vue](https://cn.vuejs.org), you may wonder why the `for` direc
 <p #for={prop in obj ? 3 : 2}>...</p>
 ```
 
+> [!WARNING]
+> Context identifiers declared by directives (such as the item and index of `#for`, the resolved value of `#then`, and the context of `#slot`) are read-only bindings: assigning to them in scripts or templates causes a compile error, and the same identifier cannot be declared twice in one directive pattern.
+
 ---
 
 ## Key Directive
@@ -272,6 +275,20 @@ In some scenarios, you may need to manually control the parent element into whic
     class="page-modal"
     #target={document.body}
 ></div>
+```
+
+`#target` supports dynamic binding: pass reactive state as its value to switch the mount target at runtime:
+
+```qk
+<lang-js>
+    let fullscreen = false
+</lang-js>
+
+<div
+    class="page-modal"
+    #target={fullscreen ? document.body : ".modal-host"}
+></div>
+<button @click={fullscreen = !fullscreen}>Toggle fullscreen mount</button>
 ```
 
 ---

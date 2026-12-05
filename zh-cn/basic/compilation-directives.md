@@ -137,6 +137,9 @@
 <p #for={prop in obj ? 3 : 2}>...</p>
 ```
 
+> [!WARNING]
+> 指令声明的上下文标识符（如 `#for` 的遍历项与索引、`#then` 的结果值、`#slot` 的上下文）是只读绑定，在脚本或模板中对它们赋值会导致编译错误；同一指令模式中也不能重复声明同名标识符。
+
 ---
 
 ## key 指令
@@ -272,6 +275,20 @@ type HTMLDirectiveValueType = Partial<{
     class="page-modal"
     #target={document.body}
 ></div>
+```
+
+改指令支持动态绑定，因此可以将响应式状态作为值传入，实现动态切换挂载目标的效果：
+
+```qk
+<lang-js>
+    let fullscreen = false
+</lang-js>
+
+<div
+    class="page-modal"
+    #target={fullscreen ? document.body : ".modal-host"}
+></div>
+<button @click={fullscreen = !fullscreen}>切换全屏挂载</button>
 ```
 
 ---
