@@ -13,7 +13,7 @@ When rendering directly, a component tag can directly bind the **result of a [Pr
 
 ## Dynamic Import
 
-Many build tools optimize modules loaded through [dynamic import](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import) by splitting them into separate chunks. We can take advantage of this for components as well, using the Promise returned by `import()` directly as a component tag:
+Many build tools optimize modules loaded through [dynamic import](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import) by splitting them into separate chunks. We can take advantage of this for components as well, using the Promise returned by `import` directly as a component tag:
 
 ```qk
 <lang-js>

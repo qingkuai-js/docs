@@ -13,7 +13,7 @@
 
 ## 动态导入
 
-很多构建工具会对 [动态导入](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/import) 的模块进行代码分割优化。对于组件，我们同样可以利用这一点，把 `import()` 返回的 Promise 直接作为组件标签：
+很多构建工具会对 [动态导入](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/import) 的模块进行代码分割优化。对于组件，我们同样可以利用这一点，把 `import` 返回的 Promise 直接作为组件标签：
 
 ```qk
 <lang-js>

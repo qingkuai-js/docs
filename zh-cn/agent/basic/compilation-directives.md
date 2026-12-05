@@ -28,7 +28,7 @@ keywords: ["#if", "#elif", "#else", "#for", "#key", "#await", "#then", "#catch",
 4. 对于对象和 `Map`，`item` 是值，`index` 是键。
 5. `#for` 的数据源使用 `of`，绝不使用 `in`。`in` 是 JavaScript 运算符，会使指令值产生歧义。
 6. 当列表渲染的元素持有本地 DOM 状态（如输入框值）时添加 `#key`，使节点在插入/删除/重排时按标识而非索引被追踪。
-7. `#await={promise}` 在等待期间渲染其标签；Promise 完成后，`#then` 在成功时渲染，`#catch` 在失败时渲染。resolved/rejected 状态的返回值通过指令值中的标识符或解构接收。
+7. `#await={promise}` 在等待期间渲染其标签；Promise 完成后，`#then` 在成功时渲染，`#catch` 在失败时渲染。`#then` 的上下文是结果值，`#catch` 的上下文是拒绝原因。
 8. 不需要等待 UI 时，`#await` 与 `#then` 可以放在同一标签上。
 9. `#html` 将文本渲染为 HTML 片段（普通插值只会转义后更新 `textContent`）。其可选值为 `Partial<{ escapeTags: string[], escapeStyle: boolean, escapeScript: boolean }>`，用于让部分受信内容保持转义。
 10. `#target` 将节点挂载到另一个父元素下（如全屏模态框）；其值为 CSS 选择器字符串或 `HTMLElement`，支持动态绑定：传入响应式状态即可在运行时切换挂载目标。

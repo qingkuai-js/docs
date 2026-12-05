@@ -174,7 +174,7 @@ In some scenarios, you may need to asynchronously wait for a certain state in th
 <p #catch>pms is rejected.</p>
 ```
 
-If you need to access the value returned by the Promise in the resolved or rejected state, simply set the value of the then or catch directive to a JavaScript identifier:
+The then and catch contexts are the Promise's fulfilled value and the rejection reason, respectively:
 
 ```qk
 <p #await={pms}>waiting...</p>
@@ -182,7 +182,7 @@ If you need to access the value returned by the Promise in the resolved or rejec
 <p #catch={err}>pms is rejected and received {err}.</p>
 ```
 
-Of course, the context of the then and catch directives also supports [destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring) syntax:
+The contexts of the then and catch directives also support [destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring) syntax:
 
 ```qk
 <p #await={pms}>waiting...</p>

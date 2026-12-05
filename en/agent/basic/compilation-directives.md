@@ -28,7 +28,7 @@ Directives are `#`-prefixed special attributes that tell the compiler how to gen
 4. For objects and `Map`, `item` is the value and `index` is the key.
 5. The `#for` source uses `of`, never `in` — `in` is a JavaScript operator and would make the directive value ambiguous.
 6. Add `#key` when list-rendered elements hold local DOM state (e.g. input values), so nodes are tracked by identity instead of index across insert/remove/reorder.
-7. `#await={promise}` renders its tag while waiting; `#then` renders on fulfillment, `#catch` on rejection. Resolved/rejected values are received via an identifier or destructuring in the directive value.
+7. `#await={promise}` renders its tag while waiting; `#then` renders on fulfillment, `#catch` on rejection. The `#then` context is the fulfilled value; the `#catch` context is the rejection reason.
 8. When no waiting UI is needed, `#await` and `#then` may be placed on the same tag.
 9. `#html` renders text as an HTML fragment (regular interpolation only updates `textContent` with escaping). Its optional value is `Partial<{ escapeTags: string[], escapeStyle: boolean, escapeScript: boolean }>` for keeping partially trusted content escaped.
 10. `#target` mounts the node under another parent element (e.g. full-screen modals); its value is a CSS selector string or an `HTMLElement`. It supports dynamic binding: pass reactive state as the value to switch the mount target at runtime.

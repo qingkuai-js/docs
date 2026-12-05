@@ -174,7 +174,7 @@
 <p #catch>pms is rejected.</p>
 ```
 
-如果需要访问 Promise 在 resolved 或 rejected 状态下的返回值，只需将 then 或 catch 指令的值设置为一个 JavaScript 标识符：
+then 与 catch 的上下文分别是 Promise 的结果值和拒绝原因：
 
 ```qk
 <p #await={pms}>waiting...</p>
@@ -182,7 +182,7 @@
 <p #catch={err}>pms is rejected and received {err}.</p>
 ```
 
-当然，then 和 catch 指令的上下文也支持 [解构](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Destructuring) 语法：
+then 与 catch 指令的上下文都支持 [解构](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Destructuring) 语法：
 
 ```qk
 <p #await={pms}>waiting...</p>
