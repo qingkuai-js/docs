@@ -34,8 +34,13 @@ Slot content is not limited to plain text. It can be any valid template content,
 
 ```qk
 <Inner>
-    <FontIcon name="tip" />
     <p #for={3}>...</p>
+</Inner>
+```
+
+```qk
+<Inner>
+    <FontIcon name="tip" />
 </Inner>
 ```
 
@@ -121,7 +126,7 @@ When using the component, you can specify the slot name through the `slot` [dire
 </Article>
 ```
 
-When [slot content](../references/terminology.md#slot-content) consists only of text, or when you want to avoid adding meaningless extra wrapper tags, you can use the `qk:spread` [built-in element](../misc/builtin-elements.md) as a virtual parent element:
+When [slot content](../references/terminology.md#slot-content) is text-only, contains multiple nodes, or you want to avoid adding meaningless extra wrapper tags, you can use [qk:spread](../misc/builtin-elements.md#spread) as a virtual parent element:
 
 ```qk
 <Article>
@@ -133,7 +138,7 @@ When [slot content](../references/terminology.md#slot-content) consists only of 
 </Article>
 ```
 
-In addition, `qk:spread` also enables [conditional rendering](../basic/compilation-directives.md#conditional-rendering) and [async processing](../basic/compilation-directives.md#async-processing) for slot content:
+In addition, [qk:spread](../misc/builtin-elements.md#spread) also enables [conditional rendering](../basic/compilation-directives.md#conditional-rendering) and [async processing](../basic/compilation-directives.md#async-processing) for slot content:
 
 ```qk
 <Article>
@@ -142,6 +147,17 @@ In addition, `qk:spread` also enables [conditional rendering](../basic/compilati
         <p #else>No footer...</p>
     </qk:spread>
 </Article>
+```
+
+Within a single component, the `name` value of each `slot` tag must be unique; otherwise a compile error is triggered. If same-named [slot outlets](../references/terminology.md#slot-outlet) appear in mutually exclusive branches of [conditional rendering](../basic/compilation-directives.md#conditional-rendering) or [async processing](../basic/compilation-directives.md#async-processing), they are allowed because those branches never render at the same time:
+
+```qk
+<div #if={expanded}>
+    <slot name="content"></slot>
+</div>
+<div #else>
+    <slot name="content"></slot>
+</div>
 ```
 
 ---
@@ -185,16 +201,11 @@ You can also destructure the context object directly when receiving it through t
 </Article>
 ```
 
-> [!WARNING]
-> After destructuring the context object, the destructured values usually lose their reactivity. However, if one of those values is itself a reactive complex structure, reactivity is still preserved when you access its properties. Keep this in mind when using destructuring syntax.
-
 ---
 
 ## Render by Slot Presence
 
-In some cases, a component needs to decide whether to render a part of its structure based on whether a specific slot has been passed. For this, you can use the `slots` built-in identifier. `slots` is an object, and accessing a property on it by slot name returns a boolean: if that slot was passed, the result is `true`; otherwise it is `false`.
-
-In the following example, the footer area is rendered only when `footer` slot content is actually passed from outside:
+In some cases, a component needs to decide whether to render a part of its structure based on whether a specific slot has been passed: for this, you can use the `slots` built-in identifier. It is an object, and accessing a property on it by slot name returns a boolean: if that slot was passed, the result is `true`; otherwise it is `false`. In the following example, the footer area is rendered only when `footer` slot content is actually passed from outside:
 
 ```qk
 <section class="panel">

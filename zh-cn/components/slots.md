@@ -34,8 +34,13 @@
 
 ```qk
 <Inner>
-    <FontIcon name="tip" />
     <p #for={3}>...</p>
+</Inner>
+```
+
+```qk
+<Inner>
+    <FontIcon name="tip" />
 </Inner>
 ```
 
@@ -121,7 +126,7 @@
 </Article>
 ```
 
-当 [插槽内容](../references/terminology.md#插槽内容) 仅为一段文本，或希望避免添加额外的无意义标签时，可以使用 `qk:spread` [内置元素](../misc/builtin-elements.md) 作为虚拟父元素：
+当 [插槽内容](../references/terminology.md#插槽内容) 仅为一段文本、由多个节点组成，或希望避免添加额外的无意义标签时，可以使用 [qk:spread](../misc/builtin-elements.md#spread) 作为虚拟父元素：
 
 ```qk
 <Article>
@@ -133,7 +138,7 @@
 </Article>
 ```
 
-另外，`qk:spread` 还可用于插槽的[条件渲染](../basic/compilation-directives.md#条件渲染)及[异步渲染](../basic/compilation-directives.md#异步处理)：
+另外，[qk:spread](../misc/builtin-elements.md#spread) 还可用于插槽的[条件渲染](../basic/compilation-directives.md#条件渲染)及[异步渲染](../basic/compilation-directives.md#异步处理)：
 
 ```qk
 <Article>
@@ -142,6 +147,17 @@
         <p #else>No footer...</p>
     </qk:spread>
 </Article>
+```
+
+同一组件内，每个 `slot` 标签的 `name` 属性值必须唯一，否则会触发编译错误。如果同名[插槽出口](../references/terminology.md#插槽出口)位于[条件渲染](../basic/compilation-directives.md#条件渲染)或[异步处理](../basic/compilation-directives.md#异步处理)指令的互斥分支中，由于这些分支不会同时渲染，因此是允许的：
+
+```qk
+<div #if={expanded}>
+    <slot name="content"></slot>
+</div>
+<div #else>
+    <slot name="content"></slot>
+</div>
 ```
 
 ---
@@ -185,16 +201,11 @@
 </Article>
 ```
 
-> [!WARNING]
-> 解构上下文对象后，解构得到的值通常会失去响应性。但如果其中某个值本身是响应式的复杂结构，那么访问其属性时，响应性仍然会保留。使用解构语法时需要特别注意这一点。
-
 ---
 
 ## 根据传递状态渲染
 
-有些情况下，我们需要根据某个插槽是否已被传递，来决定组件是否渲染对应的结构。此时可以使用 `slots` 内建标识符。`slots` 是一个对象，访问其中与插槽名称对应的属性会得到一个布尔值：若该插槽已被传递，则结果为 `true`；否则为 `false`。
-
-下面的示例中，只有当外部实际传入了 `footer` 插槽内容时，页脚区域才会被渲染：
+有些情况下，我们需要根据某个插槽是否已被传递，来决定组件是否渲染对应的结构：此时可以使用 `slots` 内建标识符。它是一个对象，访问其中与插槽名称对应的属性会得到一个布尔值，若该插槽已被传递，则结果为 `true`；否则为 `false`。下面的示例中，只有当外部实际传入了 `footer` 插槽内容时，页脚区域才会被渲染：
 
 ```qk
 <section class="panel">
